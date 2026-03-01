@@ -64,7 +64,7 @@ padding:10px
 
 <body>
 
-<header> Dashboard de Saúde — Kamila Lima</header>
+<header> Dashboard de SaÃºde â€” Kamila Lima</header>
 
 <div class="container">
 
@@ -72,20 +72,20 @@ padding:10px
 <h3>Registrar Crise</h3>
 <label>Data</label>
 <input type="date" id="data">
-<label>Horário</label>
+<label>HorÃ¡rio</label>
 <input type="time" id="hora">
 <label>Tipo</label>
 <select id="tipo">
 <option>Leve</option>
 <option>Moderada</option>
 <option>Forte</option>
-<option>Convulsão</option>
+<option>ConvulsÃ£o</option>
 </select>
 <button onclick="salvarCrise()">Registrar</button>
 </div>
 
 <div class="card">
-<h3>Exportar Relatório em PDF</h3>
+<h3>Exportar RelatÃ³rio em PDF</h3>
 <label>Data Inicial</label>
 <input type="date" id="dataInicio">
 <label>Data Final</label>
@@ -104,7 +104,7 @@ padding:10px
 <canvas id="graficoTipo"></canvas>
 </div>
 <div class="card">
-<h3>Crises por Mês</h3>
+<h3>Crises por MÃªs</h3>
 <canvas id="graficoMes"></canvas>
 </div>
 </div>
@@ -115,7 +115,7 @@ padding:10px
 
 Chart.register(ChartDataLabels);
 
-/* HISTÓRICO COMPLETO EMBUTIDO */
+/* HISTÃ“RICO COMPLETO EMBUTIDO */
 let crises = [
 {data:"2026-02-22",hora:"09:45",tipo:"Leve"},
 {data:"2026-02-22",hora:"10:05",tipo:"Leve"},
@@ -181,7 +181,7 @@ scales:{y:{beginAtZero:true}}
 }
 });
 
-const tipoCount={Leve:0,Moderada:0,Forte:0,"Convulsão":0};
+const tipoCount={Leve:0,Moderada:0,Forte:0,"ConvulsÃ£o":0};
 crises.forEach(c=>tipoCount[c.tipo]++);
 
 g2=new Chart(graficoTipo,{
@@ -231,10 +231,10 @@ const {jsPDF}=window.jspdf;
 const doc=new jsPDF();
 
 doc.setFontSize(16);
-doc.text("Relatório - Kamila Lima",20,20);
+doc.text("RelatÃ³rio - Kamila Lima",20,20);
 
 doc.setFontSize(12);
-doc.text("Período selecionado: "+(inicio||"Início")+" até "+(fim||"Hoje"),20,30);
+doc.text("PerÃ­odo selecionado: "+(inicio||"InÃ­cio")+" atÃ© "+(fim||"Hoje"),20,30);
 
 doc.addImage(g1.toBase64Image(),'PNG',15,40,180,50);
 doc.addPage();
