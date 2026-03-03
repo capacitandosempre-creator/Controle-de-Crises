@@ -2,7 +2,6 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard Kamila Lima</title>
 
@@ -64,7 +63,7 @@ padding:10px
 
 <body>
 
-<header> Dashboard de Saúde — Kamila Lima</header>
+<header>Dashboard de Saúde — Kamila Lima</header>
 
 <div class="container">
 
@@ -115,8 +114,8 @@ padding:10px
 
 Chart.register(ChartDataLabels);
 
-/* HISTÓRICO COMPLETO EMBUTIDO */
-let crises = [
+/* HISTÓRICO BASE */
+const historicoInicial = [
 {data:"2026-02-22",hora:"09:45",tipo:"Leve"},
 {data:"2026-02-22",hora:"10:05",tipo:"Leve"},
 {data:"2026-02-22",hora:"12:45",tipo:"Leve"},
@@ -151,79 +150,92 @@ let crises = [
 {data:"2026-02-28",hora:"14:30",tipo:"Moderada"}
 ];
 
-function salvarCrise(){
-if(!data.value || !hora.value) return;
-crises.push({data:data.value,hora:hora.value,tipo:tipo.value});
-atualizar();
+/* CARREGAR DO LOCALSTORAGE */
+let crises = JSON.parse(localStorage.getItem("crisesKamila")) || historicoInicial;
+
+/* SALVAR NO LOCALSTORAGE */
+function salvarNoStorage(){
+localStorage.setItem("crisesKamila", JSON.stringify(crises));
 }
 
-function atualizar(){
+function salvarCrise(){
+const data = document.getElementById("data").value;
+const hora = document.getElementById("hora").value;
+const tipo = document.getElementById("tipo").value;
 
-if(window.g1)g1.destroy();
-if(window.g2)g2.destroy();
-if(window.g3)g3.destroy();
+if(!data || !hora) return alert("Preencha data e horário");
+
+crises.push({data, hora, tipo});
+salvarNoStorage();
+atualizar();
+
+document.getElementById("data").value="";
+document.getElementById("hora").value="";
+}
+
+/* ATUALIZAR GRÁFICOS */
+function atualizar(lista = crises){
+
+if(window.g1) g1.destroy();
+if(window.g2) g2.destroy();
+if(window.g3) g3.destroy();
 
 const diaCount={};
-crises.forEach(c=>diaCount[c.data]=(diaCount[c.data]||0)+1);
+lista.forEach(c=>diaCount[c.data]=(diaCount[c.data]||0)+1);
 
 const dias=Object.keys(diaCount).sort();
 const valores=dias.map(d=>diaCount[d]);
 
-g1=new Chart(graficoTimeline,{
+g1=new Chart(document.getElementById("graficoTimeline"),{
 type:'bar',
 data:{labels:dias,datasets:[{data:valores,backgroundColor:'#3b82f6'}]},
 options:{
-plugins:{
-legend:{display:false},
-datalabels:{color:'#ffffff',anchor:'center',align:'center',font:{weight:'bold'}}
-},
+plugins:{legend:{display:false},
+datalabels:{color:'#ffffff',anchor:'center',align:'center',font:{weight:'bold'}}},
 scales:{y:{beginAtZero:true}}
 }
 });
 
 const tipoCount={Leve:0,Moderada:0,Forte:0,"Convulsão":0};
-crises.forEach(c=>tipoCount[c.tipo]++);
+lista.forEach(c=>tipoCount[c.tipo]++);
 
-g2=new Chart(graficoTipo,{
+g2=new Chart(document.getElementById("graficoTipo"),{
 type:'bar',
 data:{labels:Object.keys(tipoCount),
 datasets:[{data:Object.values(tipoCount),
 backgroundColor:['#60a5fa','#facc15','#f87171','#a855f7']}]},
-options:{
-plugins:{legend:{display:false},
-datalabels:{color:'#ffffff',anchor:'center',align:'center'}}
-}
+options:{plugins:{legend:{display:false},
+datalabels:{color:'#ffffff',anchor:'center',align:'center'}}}
 });
 
 const mesCount={};
-crises.forEach(c=>{
+lista.forEach(c=>{
 const mes=c.data.substring(0,7);
 mesCount[mes]=(mesCount[mes]||0)+1;
 });
 
-g3=new Chart(graficoMes,{
+g3=new Chart(document.getElementById("graficoMes"),{
 type:'bar',
 data:{labels:Object.keys(mesCount),
 datasets:[{data:Object.values(mesCount),
 backgroundColor:'#34d399'}]},
-options:{
-plugins:{legend:{display:false},
-datalabels:{color:'#ffffff',anchor:'center',align:'center'}}
-}
+options:{plugins:{legend:{display:false},
+datalabels:{color:'#ffffff',anchor:'center',align:'center'}}}
 });
 
 }
 
+/* GERAR PDF */
 async function gerarPDF(){
 
-const inicio=dataInicio.value;
-const fim=dataFim.value;
+const inicio=document.getElementById("dataInicio").value;
+const fim=document.getElementById("dataFim").value;
 
 let filtrado=crises.filter(c=>
 (!inicio||c.data>=inicio)&&(!fim||c.data<=fim)
 );
 
-atualizar();
+atualizar(filtrado);
 
 await new Promise(r=>setTimeout(r,600));
 
@@ -234,7 +246,7 @@ doc.setFontSize(16);
 doc.text("Relatório - Kamila Lima",20,20);
 
 doc.setFontSize(12);
-doc.text("Período selecionado: "+(inicio||"Início")+" até "+(fim||"Hoje"),20,30);
+doc.text("Período: "+(inicio||"Início")+" até "+(fim||"Hoje"),20,30);
 
 doc.addImage(g1.toBase64Image(),'PNG',15,40,180,50);
 doc.addPage();
@@ -244,8 +256,10 @@ doc.addImage(g3.toBase64Image(),'PNG',15,20,180,60);
 
 doc.save("Relatorio-Kamila-Lima.pdf");
 
+atualizar(); // volta dados normais
 }
 
+/* INICIALIZAR */
 atualizar();
 
 </script>
